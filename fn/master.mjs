@@ -239,8 +239,10 @@ export default async (req) => {
   try {
     const { getStore } = await import("@netlify/blobs");
 
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chat = process.env.TELEGRAM_CHAT_ID;
+    const clean = (v) => String(v || "").trim().replace(/^["']+|["']+$/g, "").trim();
+    const token = clean(process.env.TELEGRAM_BOT_TOKEN);
+    const chat = clean(process.env.TELEGRAM_CHAT_ID);
+    const tokenOk = /^\d{6,12}:[A-Za-z0-9_-]{30,40}$/.test(token);
 
     const send = async (text) => {
       if (!token || !chat) {
@@ -281,7 +283,9 @@ export default async (req) => {
         throw new Error(
           "Telegram HTTP " +
             r.status +
-            (details ? ": " + details : "")
+            (details ? ": " + details : "") +
+            " [токен: " + token.length + " симв., формат " + (tokenOk ? "ок" : "НЕ ок") +
+            "; чат: " + chat.length + " симв.]"
         );
       }
     };
@@ -303,3 +307,4 @@ export default async (req) => {
     );
   }
 };
+  
